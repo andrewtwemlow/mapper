@@ -43,6 +43,16 @@ const API_KEY_DEBOUNCE_MS = 600;
 const tracks: ParsedTrack[] = [];
 
 /**
+ * SHA-256 hex digests of every file that has been successfully uploaded.
+ *
+ * Used to detect duplicates before parsing: if the same bytes are uploaded
+ * again the file is rejected with a user-visible warning and no track is added.
+ * Hashes are removed when the corresponding track is deleted so a file can be
+ * re-uploaded after removal.
+ */
+const fileHashes = new Set<string>();
+
+/**
  * Check whether a track has any points with elevation data.
  *
  * @param track - The track to check.
@@ -111,11 +121,11 @@ export function renderAppShell(): void {
           <label for="provider-selector" class="visually-hidden">Map provider</label>
           <select id="provider-selector" class="tile-selector" aria-label="Map provider">
             ${Object.entries(PROVIDERS)
-      .map(
-        ([key, cfg]) =>
-          `<option value="${key}"${key === DEFAULT_PROVIDER ? " selected" : ""}>${cfg.label}</option>`,
-      )
-      .join("\n            ")}
+              .map(
+                ([key, cfg]) =>
+                  `<option value="${key}"${key === DEFAULT_PROVIDER ? " selected" : ""}>${cfg.label}</option>`,
+              )
+              .join("\n            ")}
           </select>
         </section>
 
@@ -470,11 +480,36 @@ function setupTileSelector(mapHandle: MapHandle): void {
 }
 
 /**
+ * Compute a SHA-256 digest of `bytes` and return it as a lowercase hex string.
+ *
+ * Uses the Web Crypto API (`crypto.subtle`), which is available in all
+ * supported browsers (latest stable Chrome and Firefox) and requires a secure
+ * context (HTTPS or localhost).
+ *
+ * @param bytes - The raw file bytes to hash.
+ * @returns A 64-character lowercase hex string.
+ */
+async function hashBytes(bytes: Uint8Array): Promise<string> {
+  // FileReader always produces a plain ArrayBuffer, never SharedArrayBuffer,
+  // so this cast is safe. The explicit cast is required because TypeScript's
+  // BufferSource type does not accept Uint8Array<ArrayBufferLike>.
+  const digest = await crypto.subtle.digest("SHA-256", bytes.buffer as ArrayBuffer);
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+}
+
+/**
  * Process a `FileList` from a drop or input event.
  *
  * Each file is read asynchronously. Supported files are parsed via Wasm;
- * unsupported or corrupt files produce a per-file error message without
- * aborting processing of the remaining files.
+ * unsupported, duplicate, or corrupt files produce a per-file error message
+ * without aborting processing of the remaining files.
+ *
+ * Duplicate detection is based on a SHA-256 hash of the raw file bytes. If the
+ * same file is uploaded again (even under a different name) the upload is
+ * rejected with a warning. The hash is released when the track is removed, so
+ * the file can be re-uploaded after deletion.
  *
  * @param files - The list of files to process.
  * @param mapHandle - Used to add successfully parsed tracks to the map.
@@ -487,14 +522,20 @@ function processFiles(files: FileList, mapHandle: MapHandle): void {
       return;
     }
     readFile(file)
-      .then((bytes) => {
+      .then(async (bytes) => {
+        const hash = await hashBytes(bytes);
+        if (fileHashes.has(hash)) {
+          showError(`"${file.name}" is a duplicate — this file has already been uploaded.`);
+          return;
+        }
         const track = parseFile(bytes, file.name);
         const colour = assignTrackColour(tracks.length);
         const trackWithColour: ParsedTrack = { ...track, colour };
+        fileHashes.add(hash);
         tracks.push(trackWithColour);
         mapHandle.addTrack(trackWithColour);
         mapHandle.fitTracks();
-        addTrackToList(trackWithColour, mapHandle);
+        addTrackToList(trackWithColour, mapHandle, hash);
         updateDownloads(mapHandle);
         updateElevationView(mapHandle);
       })
@@ -563,9 +604,9 @@ function parseFile(bytes: Uint8Array, filename: string): ParsedTrack {
  * @param mapHandle - Used to call `reorderTracks` and `updateDownloads`.
  */
 function syncTrackOrder(list: HTMLElement, mapHandle: MapHandle): void {
-  const orderedNames = Array.from(
-    list.querySelectorAll<HTMLElement>("[data-track-name]"),
-  ).map((el) => el.dataset["trackName"] ?? "");
+  const orderedNames = Array.from(list.querySelectorAll<HTMLElement>("[data-track-name]")).map(
+    (el) => el.dataset["trackName"] ?? "",
+  );
 
   // Rebuild the tracks array in the new visual order.
   const reordered: ParsedTrack[] = [];
@@ -593,8 +634,10 @@ function syncTrackOrder(list: HTMLElement, mapHandle: MapHandle): void {
  * @param track - The track to display.
  * @param mapHandle - Used to update the polyline on interaction and to remove
  *   the polyline when the track is deleted.
+ * @param fileHash - SHA-256 hex digest of the uploaded file. Released from the
+ *   duplicate-detection set when the track is removed.
  */
-function addTrackToList(track: ParsedTrack, mapHandle: MapHandle): void {
+function addTrackToList(track: ParsedTrack, mapHandle: MapHandle, fileHash: string): void {
   const listEl = document.getElementById("track-list");
   if (!listEl) return;
   // Capture as a non-nullable local so inner closures see the narrowed type.
@@ -657,10 +700,7 @@ function addTrackToList(track: ParsedTrack, mapHandle: MapHandle): void {
     mapHandle.setTrackVisible(track.name, visible);
     item.classList.toggle("track-list__item--hidden", !visible);
     visBtn.setAttribute("aria-pressed", String(!visible));
-    visBtn.setAttribute(
-      "aria-label",
-      `${visible ? "Hide" : "Show"} track ${track.name}`,
-    );
+    visBtn.setAttribute("aria-label", `${visible ? "Hide" : "Show"} track ${track.name}`);
   });
 
   // ── Remove button ──────────────────────────────────────────────────────────
@@ -670,6 +710,7 @@ function addTrackToList(track: ParsedTrack, mapHandle: MapHandle): void {
     if (idx !== -1) {
       tracks.splice(idx, 1);
     }
+    fileHashes.delete(fileHash);
     mapHandle.removeTrack(track.name);
     item.remove();
     updateDownloads(mapHandle);
@@ -680,9 +721,11 @@ function addTrackToList(track: ParsedTrack, mapHandle: MapHandle): void {
 
   /** Remove insertion-line indicator classes from every list item. */
   function clearInsertionLines(): void {
-    list.querySelectorAll(".track-list__item--insert-above, .track-list__item--insert-below").forEach((el) => {
-      el.classList.remove("track-list__item--insert-above", "track-list__item--insert-below");
-    });
+    list
+      .querySelectorAll(".track-list__item--insert-above, .track-list__item--insert-below")
+      .forEach((el) => {
+        el.classList.remove("track-list__item--insert-above", "track-list__item--insert-below");
+      });
   }
 
   /**
