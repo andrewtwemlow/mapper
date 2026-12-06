@@ -36,7 +36,7 @@ jobs:
           tool: wasm-pack@0.15.0
 
       - name: Cache Cargo registry and build artefacts
-        uses: actions/cache@6849a6489940f00c2f30c0fb92c6274307ccb58a
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: |
             ~/.cargo/registry
@@ -48,7 +48,7 @@ jobs:
 
       - name: Cache wasm-pack output
         id: cache-wasm
-        uses: actions/cache@6849a6489940f00c2f30c0fb92c6274307ccb58a
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         with:
           path: app/src/wasm-pkg
           key: wasm-pkg-${{ runner.os }}-${{ hashFiles('crate/src/**', 'crate/Cargo.lock', 'crate/Cargo.toml') }}
