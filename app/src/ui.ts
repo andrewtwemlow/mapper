@@ -213,7 +213,7 @@ export function renderAppShell(): void {
           <ul id="track-list" class="track-list" aria-label="Uploaded tracks"></ul>
         </section>
 
-        <section class="sidebar__section" aria-labelledby="downloads-heading">
+        <section class="sidebar__section" aria-labelledby="downloads-heading" hidden aria-hidden="true">
           <h2 id="downloads-heading" class="sidebar__section-title">Downloads</h2>
           <div id="download-section" class="downloads">
             <p class="downloads__empty">Upload tracks to enable downloads.</p>

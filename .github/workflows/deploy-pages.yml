@@ -35,11 +35,30 @@ jobs:
         with:
           tool: wasm-pack@0.15.0
 
+      - name: Cache Cargo registry and build artefacts
+        uses: actions/cache@6849a6489940f00c2f30c0fb92c6274307ccb58a
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            crate/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('crate/Cargo.lock') }}
+          restore-keys: |
+            cargo-${{ runner.os }}-
+
+      - name: Cache wasm-pack output
+        id: cache-wasm
+        uses: actions/cache@6849a6489940f00c2f30c0fb92c6274307ccb58a
+        with:
+          path: app/src/wasm-pkg
+          key: wasm-pkg-${{ runner.os }}-${{ hashFiles('crate/src/**', 'crate/Cargo.lock', 'crate/Cargo.toml') }}
+
       - name: Install frontend dependencies
         run: npm ci
         working-directory: app
 
       - name: Build WebAssembly package
+        if: steps.cache-wasm.outputs.cache-hit != 'true'
         run: wasm-pack build crate/ --target web --out-dir ../app/src/wasm-pkg --release
 
       - name: Build frontend
