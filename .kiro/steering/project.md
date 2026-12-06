@@ -47,12 +47,12 @@ There is no backend. All file parsing and processing happens in the browser via 
 ## Technology Stack
 
 | Layer | Choice | Version |
-|---|---|---|
+| --- | --- | --- |
 | File parsing / processing | Rust compiled to Wasm via wasm-pack | wasm-pack 0.15 |
 | Frontend build | Vite | 8.x |
 | Frontend language | TypeScript | strict mode |
 | Map rendering | Leaflet.js (CDN) | latest stable |
-| Map tiles | CartoDB (public, no API key required) | — |
+| Map tiles | OpenStreetMap (default), CartoDB (optional, no API key required for public styles) | — |
 | Unit tests | Vitest | 4.x |
 | E2E tests | Playwright | latest |
 | Runtime tooling | mise | — |
@@ -66,14 +66,16 @@ There is no backend. All file parsing and processing happens in the browser via 
 
 All parsing is done in the Rust crate; the JS layer only passes raw `ArrayBuffer` / `Uint8Array` bytes to Wasm.
 
-## Map Tile Styles (user-selectable)
+## Map Tile Providers (user-selectable)
 
-Users can switch between CartoDB tile styles at runtime:
+The default provider on page load is **OpenStreetMap**. Users can switch between providers at runtime:
 
-- `CartoDB.DarkMatter` (default)
-- `CartoDB.DarkMatterNoLabels`
-- `CartoDB.Positron`
-- `CartoDB.Voyager`
+- `OpenStreetMap` (default)
+- `CartoDB` — with selectable styles:
+  - `CartoDB.DarkMatter`
+  - `CartoDB.DarkMatterNoLabels`
+  - `CartoDB.Positron`
+  - `CartoDB.Voyager`
 
 ## Track Colours
 

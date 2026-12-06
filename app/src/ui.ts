@@ -407,6 +407,11 @@ function setupProviderSelector(mapHandle: MapHandle): void {
     mapHandle.setProvider(providerId);
     updateConditionalSections(providerId, savedStyles[providerId]);
   });
+
+  // Apply the initially selected provider so the tile layer loads on page load.
+  const initialProvider = selector.value as ProviderId;
+  mapHandle.setProvider(initialProvider);
+  updateConditionalSections(initialProvider);
 }
 
 /**
