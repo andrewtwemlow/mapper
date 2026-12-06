@@ -219,6 +219,18 @@ export function renderAppShell(): void {
             <p class="downloads__empty">Upload tracks to enable downloads.</p>
           </div>
         </section>
+        <footer class="sidebar__footer">
+          <a
+            href="https://github.com/andrewtwemlow/mapper"
+            class="sidebar__github-link"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="View project on GitHub"
+          >
+            <img src="/github.svg" alt="" class="sidebar__github-icon" aria-hidden="true" />
+            View on GitHub
+          </a>
+        </footer>
       </aside>
 
       <main class="map-area" aria-label="Map">
