@@ -227,7 +227,7 @@ export function renderAppShell(): void {
             rel="noopener noreferrer"
             aria-label="View project on GitHub"
           >
-            <img src="/github.svg" alt="" class="sidebar__github-icon" aria-hidden="true" />
+            <img src="./github.svg" alt="" class="sidebar__github-icon" aria-hidden="true" />
             View on GitHub
           </a>
         </footer>
