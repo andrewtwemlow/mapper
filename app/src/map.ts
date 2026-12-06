@@ -215,7 +215,7 @@ export const PROVIDERS: Record<ProviderId, ProviderConfig> = {
 } as const;
 
 /** The default provider shown on page load. */
-export const DEFAULT_PROVIDER: ProviderId = "none";
+export const DEFAULT_PROVIDER: ProviderId = "osm";
 
 // ── MapBox style ID lookup ────────────────────────────────────────────────────
 
@@ -347,8 +347,8 @@ const DEFAULT_ZOOM = 2;
 /**
  * Initialise the Leaflet map inside the element with the given `containerId`.
  *
- * The default provider is {@link DEFAULT_PROVIDER} (`"none"`) — no tile layer
- * is added on startup. Call {@link MapHandle.setProvider} to switch providers.
+ * The default provider is {@link DEFAULT_PROVIDER} (`"osm"`) — an OpenStreetMap
+ * tile layer is added on startup. Call {@link MapHandle.setProvider} to switch providers.
  *
  * @param containerId - The `id` of the HTML element to mount the map into.
  * @returns A handle for controlling the map.
