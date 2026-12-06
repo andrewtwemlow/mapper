@@ -122,6 +122,35 @@ body {
   margin-bottom: var(--space-sm);
 }
 
+/* ── Sidebar footer ──────────────────────────────────────────────────────────── */
+.sidebar__footer {
+  margin-top: auto;
+  padding: var(--space-md);
+  border-top: 1px solid var(--colour-border);
+}
+.sidebar__github-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--colour-text-secondary);
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+  transition: color 0.15s ease;
+}
+.sidebar__github-link:hover {
+  color: var(--colour-text);
+}
+.sidebar__github-icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  filter: invert(1);
+  opacity: 0.6;
+  transition: opacity 0.15s ease;
+}
+.sidebar__github-link:hover .sidebar__github-icon {
+  opacity: 1;
+}
 /* ── Drop zone ───────────────────────────────────────────────────────────────── */
 .drop-zone {
   border: 2px dashed var(--colour-border);
