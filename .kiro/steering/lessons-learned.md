@@ -120,4 +120,20 @@ sed -i 's/): any;/): unknown;/g' app/src/wasm-pkg/gpx_mapper.d.ts
 
 ---
 
+## Deployment / Assets
+
+### Absolute asset paths break on GitHub Pages subpath — Deployment
+
+**Symptom:** Static assets (SVG icons, favicon) load correctly on the Docker/nginx deployment at `/` but return 404 on the GitHub Pages site at `https://andrewtwemlow.github.io/mapper/`.
+
+**Root cause:** Absolute paths like `/github.svg` resolve relative to the domain root, so they become `https://andrewtwemlow.github.io/github.svg` — missing the `/mapper/` subpath. `index.html` also referenced `./icon.svg` as a favicon but the file did not exist in `app/public/`.
+
+**Fix:**
+- Changed `/github.svg` to `./github.svg` in the JS template string in `ui.ts`.
+- Created the missing `app/public/icon.svg`.
+
+**Watch for:** Any `<img src=...>`, `<link href=...>`, or other asset reference in a JS/TS template string or in `index.html`. Never use absolute paths (`/asset.svg`) — always use `./asset.svg`. Vite is configured with `base: "./"` so relative paths work in both environments. Also: if `index.html` references a file in `app/public/`, verify that file actually exists — Vite does not warn about missing public assets.
+
+---
+
 *Add new entries here as bugs are fixed and test failures resolved. Keep entries permanent — do not remove them once added.*
