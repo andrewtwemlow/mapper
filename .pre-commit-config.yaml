@@ -1,7 +1,7 @@
 repos:
   # ── General hygiene ────────────────────────────────────────────────────────
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v6.0.0
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c # v6.0.0
     hooks:
       - id: check-added-large-files
       - id: check-merge-conflict
@@ -23,7 +23,7 @@ repos:
 
   # ── Conventional Commits ───────────────────────────────────────────────────
   - repo: https://github.com/compilerla/conventional-pre-commit
-    rev: v4.5.0
+    rev: 33b50eb042bee26eac0ee96ad84aa9c1b4dccdd8 # v4.5.0
     hooks:
       - id: conventional-pre-commit
         stages: [commit-msg]

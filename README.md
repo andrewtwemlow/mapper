@@ -46,7 +46,7 @@ curl https://mise.run | sh
 mise install
 ```
 
-This installs: **Node.js 22**, **Rust (stable)**, **wasm-pack**, **pre-commit**, **gh**.
+This installs **Node.js 26.15.1**, **npm 12.2.3**, **Rust 1.100.0**, **wasm-pack 0.15.2**, **pre-commit 4.7.0**, and **gh 2.108.0**.
 
 ---
 
