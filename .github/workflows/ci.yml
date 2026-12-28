@@ -44,11 +44,11 @@ jobs:
           npm ci --prefix tests/unit
           npm ci --prefix tests/e2e
 
-      - name: Run Rust and unit tests
-        run: mise run test
-
       - name: Build WebAssembly package
         run: mise run wasm-release
+
+      - name: Run Rust and unit tests
+        run: mise run test
 
       - name: Build frontend
         run: npm run build --prefix app
