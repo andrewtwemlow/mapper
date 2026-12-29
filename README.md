@@ -166,9 +166,8 @@ tests/
   unit/         Vitest unit tests
   e2e/          Playwright end-to-end tests
 test-data/      Sample GPX, FIT, TCX, and KML files used by tests
-.kiro/
+docs/
   steering/     Project requirements and coding standards
-  hooks/        Kiro automation hooks
 ```
 
 ---
@@ -177,4 +176,4 @@ test-data/      Sample GPX, FIT, TCX, and KML files used by tests
 
 All file parsing (GPX, FIT, TCX, KML) and output generation (combined GPX, HTML map) is implemented in Rust and compiled to WebAssembly via wasm-pack. The TypeScript frontend loads the Wasm module, passes raw file bytes to it, and handles map rendering via Leaflet.js.
 
-See `.kiro/steering/project.md` for full requirements and design decisions.
+See `docs/steering/project.md` for full requirements and design decisions.

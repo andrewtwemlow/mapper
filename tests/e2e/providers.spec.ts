@@ -33,14 +33,14 @@ test.describe("Map Providers", () => {
     await expect(page.locator("#provider-selector")).toBeVisible();
   });
 
-  test("default selected provider is none", async ({ page }) => {
-    await expect(page.locator("#provider-selector")).toHaveValue("none");
+  test("default selected provider is osm", async ({ page }) => {
+    await expect(page.locator("#provider-selector")).toHaveValue("osm");
   });
 
   // ── none provider ─────────────────────────────────────────────────────────
 
   test("with none provider no tile images are present", async ({ page }) => {
-    // "none" is the default — no provider switch needed
+    await page.locator("#provider-selector").selectOption("none");
     await expect(page.locator("#provider-selector")).toHaveValue("none");
     await expect(page.locator(".leaflet-tile-pane img")).toHaveCount(0);
   });

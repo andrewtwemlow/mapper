@@ -24,16 +24,14 @@ test.describe("Map Rendering", () => {
     await expect(page.locator(".leaflet-container")).toBeVisible();
   });
 
-  test("on page load with default provider none, no tile images are present", async ({
-    page,
-  }) => {
-    // Default provider is "none" — Leaflet should add no tile layer at all
+  test("none provider has no tile images", async ({ page }) => {
+    await page.locator("#provider-selector").selectOption("none");
     const tileImages = page.locator(".leaflet-tile-pane img");
     await expect(tileImages).toHaveCount(0);
   });
 
   test("default tile style is CartoDB DarkMatter", async ({ page }) => {
-    // Switch to CartoDB first (default provider is now "none")
+    // Switch to CartoDB to check its default style.
     await page.locator("#provider-selector").selectOption("carto");
     await page.locator("#carto-api-key-section").waitFor({ state: "visible" });
 

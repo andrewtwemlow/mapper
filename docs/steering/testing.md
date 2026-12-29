@@ -85,6 +85,8 @@ E2E tests run against the built app served locally. They are the primary verific
 Playwright config: `tests/e2e/playwright.config.ts`
 
 Browsers tested: **Chromium** and **Firefox** only (matching browser targets).
+Playwright is configured with a single worker to avoid navigation timeouts
+under parallel browser load.
 
 Base URL: `http://localhost:4173` (Vite preview server).
 
@@ -170,7 +172,7 @@ continue to cover the output generators.
 
 #### `carto.spec.ts` — CartoDB API Key
 
-> See also `.kiro/steering/carto-api.md` for full API reference.
+> See also `docs/steering/carto-api.md` for full API reference.
 > Live tile tests require `CARTO_API_KEY` set in the environment; they skip automatically when absent.
 
 - [ ] API key input field is visible on page load.
@@ -199,6 +201,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
+  workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: 'html',
@@ -250,8 +253,6 @@ Before closing any implementation task that touches user-facing behaviour:
 1. Re-read the scenario checklists in this file.
 2. Confirm the existing Playwright test for that scenario exercises the updated behaviour.
 3. If the test is missing or no longer accurate, update `tests/e2e/<scenario>.spec.ts` to match.
-
-This is enforced by the `PostTaskExec` Kiro hook.
 
 ---
 
