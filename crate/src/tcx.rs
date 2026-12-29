@@ -300,21 +300,4 @@ mod tests {
         assert_eq!(stem("activity.tcx.gz"), "activity");
         assert_eq!(stem("9731596976.tcx"), "9731596976");
     }
-
-    /// Integration test using the real sample TCX file from test-data/.
-    #[test]
-    fn parse_real_tcx_gz_file() {
-        let path =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../test-data/9731596976.tcx.gz");
-
-        if !path.exists() {
-            eprintln!("Skipping: test-data file not present");
-            return;
-        }
-
-        let bytes = std::fs::read(&path).unwrap();
-        let track = parse(&bytes, "9731596976.tcx.gz").unwrap();
-        assert!(!track.points.is_empty(), "expected at least one GPS point");
-        assert_eq!(track.name, "9731596976");
-    }
 }

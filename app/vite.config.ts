@@ -15,7 +15,7 @@ export default defineConfig({
   base: "./",
   build: {
     // Target latest stable Chrome and Firefox as per project requirements
-    // (see .kiro/steering/project.md). Update these when major versions ship.
+    // (see docs/steering/project.md). Update these when major versions ship.
     target: ["chrome120", "firefox120"],
     // Source maps are disabled for production builds — no error monitoring
     // service is configured, so shipping maps publicly serves no purpose.

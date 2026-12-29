@@ -16,6 +16,7 @@ description: Test strategy, Playwright setup, Vitest configuration, and requirem
 | `mise run test-unit` | JS/TS unit tests (Vitest in `tests/unit/`) |
 | `mise run test` | Both `test-rust` and `test-unit` in parallel |
 | `mise run test-e2e` | All Playwright E2E specs except `health.spec.ts` (requires a prior `mise run build`) |
+| `mise run test-e2e-upload` | File upload E2E spec (requires a prior `mise run build`) |
 | `mise run test-e2e-docker` | Health endpoint E2E tests against the Docker container (requires a prior `mise run docker-build`) |
 
 If a test plan requires running a subset of E2E specs not covered by an existing task, **add a new `[tasks.*]` entry to `mise.toml`** rather than constructing a raw `npx playwright test` command.
@@ -84,6 +85,8 @@ E2E tests run against the built app served locally. They are the primary verific
 Playwright config: `tests/e2e/playwright.config.ts`
 
 Browsers tested: **Chromium** and **Firefox** only (matching browser targets).
+Playwright is configured with a single worker to avoid navigation timeouts
+under parallel browser load.
 
 Base URL: `http://localhost:4173` (Vite preview server).
 
@@ -148,16 +151,11 @@ mise run test-e2e-docker
 - [ ] Changing a track colour via the picker updates the polyline colour on the map.
 - [ ] Colours persist if additional tracks are uploaded after a colour change.
 
-#### `download.spec.ts` — Downloads
+#### Downloads
 
-- [ ] "Download GPX" link is present after at least one track is uploaded.
-- [ ] Downloaded GPX file is valid XML with GPX 1.1 namespace.
-- [ ] Downloaded GPX contains one `<trk>` per uploaded file.
-- [ ] Each `<trk>` has a `<name>` matching the original filename stem.
-- [ ] "Download Map" link is present after at least one track is uploaded.
-- [ ] Downloaded HTML file contains a `<script>` tag with track data JSON.
-- [ ] Downloaded HTML file contains Leaflet CDN reference.
-- [ ] Downloaded HTML file opens correctly in a browser (loads map, renders tracks).
+The GPX and HTML download controls are hidden in the UI. Do not add E2E tests
+for their visibility or interaction while they remain hidden. Rust unit tests
+continue to cover the output generators.
 
 #### `accessibility.spec.ts` — Accessibility
 
@@ -166,7 +164,6 @@ mise run test-e2e-docker
 - [ ] Track list items have accessible labels after upload.
 - [ ] Colour pickers have accessible labels.
 - [ ] Tile style selector has an accessible label.
-- [ ] Download links have descriptive accessible names.
 - [ ] Error messages have `role="alert"` and `aria-live="polite"`.
 - [ ] Map container has an accessible label.
 - [ ] CartoDB API key input has an accessible label.
@@ -175,7 +172,7 @@ mise run test-e2e-docker
 
 #### `carto.spec.ts` — CartoDB API Key
 
-> See also `.kiro/steering/carto-api.md` for full API reference.
+> See also `docs/steering/carto-api.md` for full API reference.
 > Live tile tests require `CARTO_API_KEY` set in the environment; they skip automatically when absent.
 
 - [ ] API key input field is visible on page load.
@@ -191,10 +188,7 @@ mise run test-e2e-docker
 - [ ] Clearing the key reverts tile URLs to plain CartoDB URLs.
 - [ ] Switching tile style after entering a key preserves `?key=` in new URLs.
 - [ ] *(live, requires `CARTO_API_KEY`)* Tile request with real key returns HTTP 200.
-- [ ] Without API key, downloaded HTML contains no `key=` in tile URLs.
-- [ ] With API key, downloaded HTML embeds `?key=<value>` in all four tile style variants.
-- [ ] Changing the key after upload regenerates the download with the new key.
-- [ ] App remains fully functional (upload, map, downloads) without an API key.
+- [ ] App remains fully functional (upload and map) without an API key.
 
 ---
 
@@ -207,6 +201,7 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
+  workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   reporter: 'html',
@@ -230,38 +225,22 @@ export default defineConfig({
 
 ## Test Data
 
-Sample files for tests live in `test-data/` at the repo root. Filenames are not stable — never hardcode them in test files.
-
-### `tests/e2e/test-data.ts` helper
-
-All E2E specs import from this shared helper instead of referencing filenames directly:
+E2E upload data is defined as in-memory Playwright file payloads in
+`tests/e2e/test-data.ts`. Specs must not read fixtures from a local or
+repository-level data directory; every fixture needed in CI must be created or
+embedded in the test source.
 
 ```typescript
-import { gpxFiles, fitGzFiles, tcxGzFiles, fileStem, TEST_DATA_DIR } from "./test-data.js";
+import { gpxFiles } from "./test-data.js";
 
-// First available GPX file — full absolute path, ready for setInputFiles()
 const file = gpxFiles()[0];
-
-// Derive the track name the app will use (filename without extension)
-const stem = fileStem(file);
+await page.locator("#file-input").setInputFiles(file);
 ```
 
-The helper reads the directory at runtime using `fs.readdirSync` and returns sorted arrays of absolute paths filtered by extension. When a format has no files, the array is empty and tests must skip gracefully:
-
-```typescript
-test("upload a FIT.GZ file", async ({ page }) => {
-  const files = fitGzFiles();
-  test.skip(files.length === 0, "No .fit.gz files in test-data/");
-  // ...
-});
-```
-
-**Rules:**
-
-- Never hardcode a filename from `test-data/` in a spec file.
-- Use `gpxFiles()[0]` / `gpxFiles()[1]` for first/second file; guard with `test.skip(files.length < 2, ...)` when two are needed.
-- Use `fileStem(file)` when asserting against the track name embedded in GPX or HTML output.
-- When adding new test data files, no spec changes are needed — the helper picks them up automatically.
+The helper returns named payloads containing `name`, `mimeType`, and `buffer`.
+Use `gpxFiles()[0]` and `gpxFiles()[1]` for the deterministic first and second
+GPX fixtures. Format-specific tests without a valid in-memory fixture may skip explicitly,
+but must never discover fixture files at runtime.
 
 ---
 
@@ -274,8 +253,6 @@ Before closing any implementation task that touches user-facing behaviour:
 1. Re-read the scenario checklists in this file.
 2. Confirm the existing Playwright test for that scenario exercises the updated behaviour.
 3. If the test is missing or no longer accurate, update `tests/e2e/<scenario>.spec.ts` to match.
-
-This is enforced by the `PostTaskExec` Kiro hook.
 
 ---
 

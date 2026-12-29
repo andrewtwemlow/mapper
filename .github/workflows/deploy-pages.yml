@@ -11,7 +11,13 @@ permissions:
   id-token: write
 
 jobs:
+  test:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
   build:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -20,20 +26,23 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: 22
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: app/package-lock.json
+
+      - name: Install pinned npm version
+        run: npm install --global npm@12.2.3
 
       - name: Set up Rust
         uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8
         with:
-          toolchain: stable
+          toolchain: 1.100.0
           targets: wasm32-unknown-unknown
 
       - name: Install wasm-pack
         uses: taiki-e/install-action@ab49d3c64680143e184118bed66a46419fc15519
         with:
-          tool: wasm-pack@0.15.0
+          tool: wasm-pack@0.15.2
 
       - name: Cache Cargo registry and build artefacts
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9

@@ -108,15 +108,15 @@ sed -i 's/): any;/): unknown;/g' app/src/wasm-pkg/gpx_mapper.d.ts
 
 ## E2E / Playwright
 
-### Hardcoded test-data filenames break when files are renamed — E2E
+### E2E fixtures must be independent of local files — E2E
 
-**Symptom:** E2E tests fail with "file not found" or "no such file" after test data files are renamed or added.
+**Symptom:** E2E tests failed in GitHub Actions with `ENOENT` while scanning the root `test-data/` directory.
 
-**Root cause:** Test specs referenced specific filenames from `test-data/` directly instead of using the `test-data.ts` helper.
+**Root cause:** The E2E helper discovered local sample files at runtime, but that directory is ignored and absent from clean checkouts.
 
-**Fix:** Always import from `tests/e2e/test-data.ts`. Use `gpxFiles()[0]`, `fitGzFiles()[0]`, `tcxGzFiles()[0]` etc. Guard with `test.skip` when the array is empty.
+**Fix:** Keep E2E upload data as in-memory Playwright payloads in `tests/e2e/test-data.ts` and use `setInputFiles` with those payloads.
 
-**Watch for:** Any new spec that needs a file from `test-data/`. Never hardcode a filename. When two files of the same type are needed, use index access (`[0]`, `[1]`) and add a `test.skip(files.length < 2, ...)` guard.
+**Watch for:** Do not read test fixtures from repository or user data directories at runtime. Add deterministic inline or generated fixture data when a test needs another format.
 
 ---
 

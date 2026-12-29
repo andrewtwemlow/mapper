@@ -1,10 +1,10 @@
 [tools]
-node = "22"
-npm = "latest"
-rust = "stable"
-pre-commit = "latest"
-gh = "latest"
-"aqua:wasm-bindgen/wasm-pack" = "0.15.0"
+node = "26.15.1"
+npm = "12.2.3"
+rust = "1.100.0"
+pre-commit = "4.7.0"
+gh = "2.108.0"
+"aqua:wasm-bindgen/wasm-pack" = "0.15.2"
 
 [env]
 # Use an absolute path so CARGO_TARGET_DIR resolves correctly regardless of
@@ -15,11 +15,11 @@ CARGO_TARGET_DIR = "{{config_root}}/crate/target"
 
 [tasks.wasm]
 description = "Compile the Rust crate to WebAssembly (dev build)"
-run = "wasm-pack build crate/ --target web --out-dir ../app/src/wasm-pkg"
+run = "mise exec aqua:wasm-bindgen/wasm-pack@0.15.2 -- wasm-pack build crate/ --target web --out-dir ../app/src/wasm-pkg"
 
 [tasks.wasm-release]
 description = "Compile the Rust crate to WebAssembly (release/optimised build)"
-run = "wasm-pack build crate/ --target web --out-dir ../app/src/wasm-pkg --release"
+run = "mise exec aqua:wasm-bindgen/wasm-pack@0.15.2 -- wasm-pack build crate/ --target web --out-dir ../app/src/wasm-pkg --release"
 
 [tasks.install]
 description = "Install all frontend npm dependencies"
@@ -69,12 +69,17 @@ dir = "tests/unit"
 
 [tasks.test-e2e]
 description = "Run all Playwright end-to-end tests except health (requires a prior 'mise run build')"
-run = "npx playwright test upload.spec.ts map.spec.ts colours.spec.ts download.spec.ts accessibility.spec.ts carto.spec.ts providers.spec.ts elevation.spec.ts"
+run = "npx playwright test upload.spec.ts map.spec.ts colours.spec.ts accessibility.spec.ts carto.spec.ts providers.spec.ts elevation.spec.ts track-controls.spec.ts"
+dir = "tests/e2e"
+
+[tasks.test-e2e-upload]
+description = "Run file upload E2E tests (requires a prior 'mise run build')"
+run = "npx playwright test upload.spec.ts"
 dir = "tests/e2e"
 
 [tasks.test-e2e-docker]
 description = "Run health endpoint E2E tests against the Docker container (requires 'mise run docker-build')"
-run = "docker run -d -p 8080:80 --name gpx-mapper-e2e gpx-mapper && sleep 2 && BASE_URL=http://localhost:8080 npx playwright test health.spec.ts; docker rm -f gpx-mapper-e2e"
+run = "docker run -d -p 8080:80 --name gpx-mapper-e2e gpx-mapper && sleep 2 && BASE_URL=http://localhost:8080 npx playwright test health.spec.ts; result=$?; docker rm -f gpx-mapper-e2e; exit $result"
 dir = "tests/e2e"
 
 [tasks.test]

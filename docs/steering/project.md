@@ -33,11 +33,7 @@ There is no backend. All file parsing and processing happens in the browser via 
 │   └── package.json
 ├── tests/
 │   ├── unit/               # Vitest unit tests (JS/TS logic)
-│   └── e2e/                # Playwright end-to-end tests
-├── test-data/              # Shared sample files for tests
-│   ├── *.gpx
-│   ├── *.fit.gz
-│   └── *.tcx.gz
+│   └── e2e/                # Playwright tests and in-memory upload fixtures
 ├── Dockerfile
 ├── mise.toml
 ├── .pre-commit-config.yaml
@@ -48,7 +44,9 @@ There is no backend. All file parsing and processing happens in the browser via 
 
 | Layer | Choice | Version |
 | --- | --- | --- |
-| File parsing / processing | Rust compiled to Wasm via wasm-pack | wasm-pack 0.15 |
+| File parsing / processing | Rust compiled to Wasm via wasm-pack | Rust 1.100.0, wasm-pack 0.15.2 |
+| Frontend runtime | Node.js and npm | Node.js 26.15.1, npm 12.2.3 |
+| Developer tools | pre-commit, GitHub CLI | pre-commit 4.7.0, gh 2.108.0 |
 | Frontend build | Vite | 8.x |
 | Frontend language | TypeScript | strict mode |
 | Map rendering | Leaflet.js (CDN) | latest stable |

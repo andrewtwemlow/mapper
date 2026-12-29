@@ -15,6 +15,7 @@ const useExternalServer = !!process.env["BASE_URL"];
 export default defineConfig({
   testDir: ".",
   fullyParallel: true,
+  workers: 1,
   // Fail fast in CI if a test is accidentally marked `.only`
   forbidOnly: !!process.env["CI"],
   retries: process.env["CI"] ? 2 : 0,

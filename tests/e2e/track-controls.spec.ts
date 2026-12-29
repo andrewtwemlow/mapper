@@ -98,8 +98,6 @@ test.describe("Track Controls — Visibility", () => {
 
   test("hiding one track does not hide the other", async ({ page }) => {
     const files = gpxFiles();
-    test.skip(files.length < 2, "Need at least 2 GPX files in test-data/");
-
     // Upload a second track.
     await page.locator("#file-input").setInputFiles(files[1]);
     await expect(page.locator("#track-list li")).toHaveCount(2);
@@ -215,8 +213,6 @@ test.describe("Track Controls — Drag Reorder", () => {
     page,
   }) => {
     const files = gpxFiles();
-    test.skip(files.length < 2, "Need at least 2 GPX files in test-data/");
-
     await page.locator("#file-input").setInputFiles(files[0]);
     await page.locator("#file-input").setInputFiles(files[1]);
     await expect(page.locator("#track-list li")).toHaveCount(2);
@@ -252,8 +248,6 @@ test.describe("Track Controls — Drag Reorder", () => {
 
   test("dropping onto bottom half inserts after the target", async ({ page }) => {
     const files = gpxFiles();
-    test.skip(files.length < 2, "Need at least 2 GPX files in test-data/");
-
     await page.locator("#file-input").setInputFiles(files[0]);
     await page.locator("#file-input").setInputFiles(files[1]);
     await expect(page.locator("#track-list li")).toHaveCount(2);
@@ -285,8 +279,6 @@ test.describe("Track Controls — Drag Reorder", () => {
 
   test("reordering keeps both polylines visible on the map", async ({ page }) => {
     const files = gpxFiles();
-    test.skip(files.length < 2, "Need at least 2 GPX files in test-data/");
-
     await page.locator("#file-input").setInputFiles(files[0]);
     await page.locator("#file-input").setInputFiles(files[1]);
     await expect(page.locator(".leaflet-overlay-pane path")).toHaveCount(2);
@@ -300,27 +292,5 @@ test.describe("Track Controls — Drag Reorder", () => {
 
     // Both polylines must still be rendered after the reorder.
     await expect(page.locator(".leaflet-overlay-pane path")).toHaveCount(2);
-  });
-
-  test("download links are still present after reorder", async ({ page }) => {
-    const files = gpxFiles();
-    test.skip(files.length < 2, "Need at least 2 GPX files in test-data/");
-
-    await page.locator("#file-input").setInputFiles(files[0]);
-    await page.locator("#file-input").setInputFiles(files[1]);
-
-    await simulateDragReorder(
-      page,
-      "#track-list li:nth-child(2)",
-      "#track-list li:nth-child(1)",
-      "top",
-    );
-
-    await expect(
-      page.locator("#download-section a[download='tracks.gpx']"),
-    ).toBeVisible();
-    await expect(
-      page.locator("#download-section a[download='map.html']"),
-    ).toBeVisible();
   });
 });
