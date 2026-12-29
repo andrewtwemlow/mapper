@@ -12,7 +12,7 @@ const SYNTHETIC_MAPBOX_TOKEN = "pk.test_mapbox_token_abc123";
 
 /**
  * Time in ms to wait after filling a token/key input for the 600ms debounce
- * in ui.ts to settle before asserting tile URLs or download content.
+ * in ui.ts to settle before asserting tile URLs.
  */
 const DEBOUNCE_SETTLE_MS = 800;
 

@@ -33,11 +33,7 @@ There is no backend. All file parsing and processing happens in the browser via 
 │   └── package.json
 ├── tests/
 │   ├── unit/               # Vitest unit tests (JS/TS logic)
-│   └── e2e/                # Playwright end-to-end tests
-├── test-data/              # Shared sample files for tests
-│   ├── *.gpx
-│   ├── *.fit.gz
-│   └── *.tcx.gz
+│   └── e2e/                # Playwright tests and in-memory upload fixtures
 ├── Dockerfile
 ├── mise.toml
 ├── .pre-commit-config.yaml

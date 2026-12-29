@@ -95,8 +95,6 @@ test.describe("Map Rendering", () => {
 
   test("each uploaded track renders as a polyline", async ({ page }) => {
     const files = gpxFiles();
-    test.skip(files.length < 2, "Need at least 2 GPX files in test-data/");
-
     await page.locator("#file-input").setInputFiles([files[0], files[1]]);
     await expect(page.locator(".leaflet-overlay-pane path")).toHaveCount(2);
   });

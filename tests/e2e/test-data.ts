@@ -1,118 +1,109 @@
 /**
- * Runtime test data helpers.
+ * In-memory upload fixtures shared by the E2E specs.
  *
- * Reads the `test-data/` directory at runtime rather than hardcoding filenames.
- * This means tests continue to work as files are added, removed, or renamed.
- *
- * Usage:
- *   import { gpxFiles, fitGzFiles, tcxGzFiles, TEST_DATA_DIR } from "./test-data.js";
- *   // gpxFiles()[0] — first available GPX file (full absolute path)
+ * Keeping each fixture in the test source makes the suite independent of
+ * local files and available in clean CI checkouts.
  */
 
-import fs from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
+import { Buffer } from "node:buffer";
+import { gzipSync } from "node:zlib";
 
-/** Absolute path to the shared test data directory. */
-export const TEST_DATA_DIR = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  "../../test-data",
-);
-
-/**
- * Return all files in `test-data/` whose names end with the given suffix,
- * sorted alphabetically for deterministic ordering across runs.
- *
- * Returns full absolute paths ready for use with `setInputFiles`.
- *
- * @param suffix - Lowercase file extension to filter by (e.g. `".gpx"`).
- */
-function filesWithSuffix(suffix: string): string[] {
-  return fs
-    .readdirSync(TEST_DATA_DIR)
-    .filter((f) => f.toLowerCase().endsWith(suffix))
-    .sort()
-    .map((f) => path.join(TEST_DATA_DIR, f));
+/** A named in-memory file accepted by Playwright's `setInputFiles`. */
+export interface TestFile {
+  /** Filename presented to the application. */
+  name: string;
+  /** MIME type presented to the browser. */
+  mimeType: string;
+  /** File contents. */
+  buffer: Buffer;
 }
 
-/**
- * All `.gpx` files in `test-data/`, sorted alphabetically.
- * Throws if none are present — tests require at least one GPX file.
- */
-export function gpxFiles(): string[] {
-  const files = filesWithSuffix(".gpx");
-  if (files.length === 0) {
-    throw new Error("No .gpx files found in test-data/. Add at least one.");
-  }
-  return files;
+const GPX_FILES: TestFile[] = [
+  {
+    name: "first-route.gpx",
+    mimeType: "application/gpx+xml",
+    buffer: Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="mapper-e2e" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk><name>First route</name><trkseg>
+    <trkpt lat="51.5" lon="-0.1"><ele>25</ele></trkpt>
+    <trkpt lat="51.51" lon="-0.11"><ele>30</ele></trkpt>
+  </trkseg></trk>
+</gpx>`),
+  },
+  {
+    name: "second-route.gpx",
+    mimeType: "application/gpx+xml",
+    buffer: Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="mapper-e2e" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk><name>Second route</name><trkseg>
+    <trkpt lat="52.0" lon="-0.2"><ele>40</ele></trkpt>
+    <trkpt lat="52.01" lon="-0.21"><ele>45</ele></trkpt>
+  </trkseg></trk>
+</gpx>`),
+  },
+];
+
+const TCX_CONTENT = `<?xml version="1.0" encoding="UTF-8"?>
+<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2">
+  <Activities><Activity><Lap><Track>
+    <Trackpoint><Position>
+      <LatitudeDegrees>51.5</LatitudeDegrees>
+      <LongitudeDegrees>-0.1</LongitudeDegrees>
+    </Position><AltitudeMeters>25</AltitudeMeters></Trackpoint>
+    <Trackpoint><Position>
+      <LatitudeDegrees>51.51</LatitudeDegrees>
+      <LongitudeDegrees>-0.11</LongitudeDegrees>
+    </Position></Trackpoint>
+  </Track></Lap></Activity></Activities>
+</TrainingCenterDatabase>`;
+
+const KML_CONTENT = `<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document><Placemark><name>Test route</name><LineString>
+    <coordinates>-0.1,51.5,25 -0.11,51.51,30</coordinates>
+  </LineString></Placemark></Document>
+</kml>`;
+
+const KML_FILES: TestFile[] = [
+  {
+    name: "sample-route.kml",
+    mimeType: "application/vnd.google-earth.kml+xml",
+    buffer: Buffer.from(KML_CONTENT),
+  },
+];
+
+/** Two GPX files for single- and multi-track upload scenarios. */
+export function gpxFiles(): TestFile[] {
+  return [...GPX_FILES];
 }
 
-/**
- * All `.fit.gz` files in `test-data/`, sorted alphabetically.
- * Returns an empty array when none are present — callers must skip
- * format-specific tests when the array is empty.
- */
-export function fitGzFiles(): string[] {
-  return filesWithSuffix(".fit.gz");
+/** No synthetic FIT binary fixture is currently available. */
+export function fitGzFiles(): TestFile[] {
+  return [];
 }
 
-/**
- * All `.tcx.gz` files in `test-data/`, sorted alphabetically.
- * Returns an empty array when none are present — callers must skip
- * format-specific tests when the array is empty.
- */
-export function tcxGzFiles(): string[] {
-  return filesWithSuffix(".tcx.gz");
+/** A gzip-compressed TCX fixture. */
+export function tcxGzFiles(): TestFile[] {
+  return [
+    {
+      name: "sample-activity.tcx.gz",
+      mimeType: "application/gzip",
+      buffer: gzipSync(Buffer.from(TCX_CONTENT)),
+    },
+  ];
+}
+/** A KML fixture. */
+export function kmlFiles(): TestFile[] {
+  return [...KML_FILES];
 }
 
-/**
- * All `.fit` files (uncompressed) in `test-data/`, sorted alphabetically.
- */
-export function fitFiles(): string[] {
-  // Exclude .fit.gz — only plain .fit files
-  return filesWithSuffix(".fit").filter((f) => !f.endsWith(".fit.gz"));
-}
-
-/**
- * All `.tcx` files (uncompressed) in `test-data/`, sorted alphabetically.
- */
-export function tcxFiles(): string[] {
-  return filesWithSuffix(".tcx").filter((f) => !f.endsWith(".tcx.gz"));
-}
-
-/**
- * All `.kml` files (uncompressed) in `test-data/`, sorted alphabetically.
- * Returns an empty array when none are present — callers must skip
- * format-specific tests when the array is empty.
- */
-export function kmlFiles(): string[] {
-  return filesWithSuffix(".kml").filter((f) => !f.endsWith(".kml.gz"));
-}
-
-/**
- * All `.kml.gz` files in `test-data/`, sorted alphabetically.
- * Returns an empty array when none are present — callers must skip
- * format-specific tests when the array is empty.
- */
-export function kmlGzFiles(): string[] {
-  return filesWithSuffix(".kml.gz");
-}
-
-/**
- * Derive the filename stem (basename without extension) from an absolute path.
- *
- * Handles compound extensions like `.fit.gz`, `.tcx.gz`, and `.kml.gz` by
- * stripping the longest known suffix first.
- *
- * @param filePath - Absolute path as returned by the `*Files()` helpers.
- * @returns The stem, e.g. `"de3fc74259df4b7ca204a73c1dd15eb8"`.
- */
-export function fileStem(filePath: string): string {
-  const base = path.basename(filePath);
-  for (const ext of [".fit.gz", ".tcx.gz", ".kml.gz", ".gpx", ".fit", ".tcx", ".kml"]) {
-    if (base.toLowerCase().endsWith(ext)) {
-      return base.slice(0, base.length - ext.length);
-    }
-  }
-  return base;
+/** A gzip-compressed KML fixture. */
+export function kmlGzFiles(): TestFile[] {
+  return [
+    {
+      name: "sample-route-compressed.kml.gz",
+      mimeType: "application/gzip",
+      buffer: gzipSync(Buffer.from(KML_CONTENT)),
+    },
+  ];
 }

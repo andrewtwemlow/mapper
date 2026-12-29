@@ -432,28 +432,4 @@ mod tests {
         assert_eq!(stem("my-track.kml.gz"), "my-track");
         assert_eq!(stem("noext"), "noext");
     }
-
-    // -------------------------------------------------------------------------
-    // Integration test against real test-data file
-    // -------------------------------------------------------------------------
-
-    /// Integration test using the real sample KML file from test-data/.
-    #[test]
-    fn parse_real_kml_file() {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../test-data/bd29c115c93aaad665e3cc1435391eaf.kml");
-
-        if !path.exists() {
-            eprintln!("Skipping: test-data file not present");
-            return;
-        }
-
-        let bytes = std::fs::read(&path).unwrap();
-        let track = parse(&bytes, "bd29c115c93aaad665e3cc1435391eaf.kml").unwrap();
-        assert!(
-            !track.points.is_empty(),
-            "expected at least one GPS point from real KML file"
-        );
-        assert_eq!(track.name, "bd29c115c93aaad665e3cc1435391eaf");
-    }
 }

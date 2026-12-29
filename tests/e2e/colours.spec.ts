@@ -42,8 +42,6 @@ test.describe("Track Colours", () => {
 
   test("second track colour picker defaults to second palette colour", async ({ page }) => {
     const files = gpxFiles();
-    test.skip(files.length < 2, "Need at least 2 GPX files in test-data/");
-
     await page.locator("#file-input").setInputFiles(files[0]);
     await page.locator("#file-input").setInputFiles(files[1]);
 
@@ -72,8 +70,6 @@ test.describe("Track Colours", () => {
 
   test("colour change persists after uploading additional tracks", async ({ page }) => {
     const files = gpxFiles();
-    test.skip(files.length < 2, "Need at least 2 GPX files in test-data/");
-
     await page.locator("#file-input").setInputFiles(files[0]);
 
     const firstPicker = page.locator("#track-list li input[type=color]").first();

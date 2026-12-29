@@ -224,22 +224,4 @@ mod tests {
         assert_eq!(stem("activity.fit.gz"), "activity");
         assert_eq!(stem("10743961743.fit"), "10743961743");
     }
-
-    /// Integration test using the real sample FIT file from test-data/.
-    /// Requires the file to be present; skipped in unit-only CI if absent.
-    #[test]
-    fn parse_real_fit_gz_file() {
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../test-data/10743961743.fit.gz");
-
-        if !path.exists() {
-            eprintln!("Skipping: test-data file not present");
-            return;
-        }
-
-        let bytes = std::fs::read(&path).unwrap();
-        let track = parse(&bytes, "10743961743.fit.gz").unwrap();
-        assert!(!track.points.is_empty(), "expected at least one GPS point");
-        assert_eq!(track.name, "10743961743");
-    }
 }

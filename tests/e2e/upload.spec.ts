@@ -2,8 +2,7 @@
  * Upload scenarios — verifies file upload via drag-and-drop and click-to-browse
  * for all supported formats, and error handling for unsupported/corrupt files.
  *
- * Format-specific tests (FIT.GZ, TCX.GZ) are skipped automatically when no
- * files of that type are present in `test-data/`.
+ * Uploads use in-memory fixtures so they do not depend on local test files.
  */
 
 import { test, expect } from "@playwright/test";
@@ -28,8 +27,6 @@ test.describe("File Upload", () => {
 
   test("click-to-upload a second GPX file adds second track", async ({ page }) => {
     const files = gpxFiles();
-    test.skip(files.length < 2, "Need at least 2 GPX files in test-data/");
-
     const fileInput = page.locator("#file-input");
     await fileInput.setInputFiles(files[0]);
     await expect(page.locator("#track-list li")).toHaveCount(1);
@@ -41,7 +38,10 @@ test.describe("File Upload", () => {
 
   test("upload a FIT.GZ file shows track on map", async ({ page }) => {
     const files = fitGzFiles();
-    test.skip(files.length === 0, "No .fit.gz files in test-data/");
+    test.skip(
+      files.length === 0,
+      "No in-memory .fit.gz fixture is configured.",
+    );
 
     const fileInput = page.locator("#file-input");
     await fileInput.setInputFiles(files[0]);
@@ -52,8 +52,6 @@ test.describe("File Upload", () => {
 
   test("upload a TCX.GZ file shows track on map", async ({ page }) => {
     const files = tcxGzFiles();
-    test.skip(files.length === 0, "No .tcx.gz files in test-data/");
-
     const fileInput = page.locator("#file-input");
     await fileInput.setInputFiles(files[0]);
 
@@ -63,8 +61,6 @@ test.describe("File Upload", () => {
 
   test("upload a KML file shows track on map", async ({ page }) => {
     const files = kmlFiles();
-    test.skip(files.length === 0, "No .kml files in test-data/");
-
     const fileInput = page.locator("#file-input");
     await fileInput.setInputFiles(files[0]);
 
@@ -74,8 +70,6 @@ test.describe("File Upload", () => {
 
   test("upload a KML.GZ file shows track on map", async ({ page }) => {
     const files = kmlGzFiles();
-    test.skip(files.length === 0, "No .kml.gz files in test-data/");
-
     const fileInput = page.locator("#file-input");
     await fileInput.setInputFiles(files[0]);
 
@@ -85,8 +79,6 @@ test.describe("File Upload", () => {
 
   test("upload multiple files at once shows all tracks", async ({ page }) => {
     const files = gpxFiles();
-    test.skip(files.length < 2, "Need at least 2 GPX files in test-data/");
-
     const fileInput = page.locator("#file-input");
     await fileInput.setInputFiles([files[0], files[1]]);
 

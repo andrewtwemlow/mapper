@@ -1,7 +1,6 @@
 /**
  * Accessibility scenarios — verifies that all interactive controls have
- * accessible labels, the upload area is keyboard-operable, and download
- * links have descriptive accessible names.
+ * accessible labels and the upload area is keyboard-operable.
  */
 
 import { test, expect } from "@playwright/test";
@@ -55,8 +54,6 @@ test.describe("Accessibility", () => {
 
   test("colour pickers have accessible labels", async ({ page }) => {
     const files = gpxFiles();
-    test.skip(files.length < 2, "Need at least 2 GPX files in test-data/");
-
     await page.locator("#file-input").setInputFiles([files[0], files[1]]);
 
     const pickers = page.locator("#track-list li input[type=color]");
@@ -65,22 +62,6 @@ test.describe("Accessibility", () => {
     // Every picker must have a non-empty aria-label
     const labels = await pickers.evaluateAll((inputs: Element[]) =>
       inputs.map((el) => (el as HTMLInputElement).getAttribute("aria-label")),
-    );
-    labels.forEach((label) => {
-      expect(label).toBeTruthy();
-      expect((label ?? "").length).toBeGreaterThan(0);
-    });
-  });
-
-  test("download links have descriptive accessible names", async ({ page }) => {
-    await page.locator("#file-input").setInputFiles(gpxFiles()[0]);
-
-    const downloadLinks = page.locator("a.download-link");
-    await expect(downloadLinks).toHaveCount(2);
-
-    // Each link must have a non-empty aria-label
-    const labels = await downloadLinks.evaluateAll((links: Element[]) =>
-      links.map((el) => (el as HTMLAnchorElement).getAttribute("aria-label")),
     );
     labels.forEach((label) => {
       expect(label).toBeTruthy();

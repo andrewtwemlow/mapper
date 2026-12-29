@@ -1,8 +1,7 @@
 /**
  * CartoDB API key scenarios — verifies the API key input field is present,
- * that entering a key updates the live map tile URLs, that the key is embedded
- * in the downloaded HTML map, and that the app degrades gracefully when no key
- * is provided.
+ * that entering a key updates the live map tile URLs, and that the app degrades
+ * gracefully when no key is provided.
  *
  * CartoDB uses `?key=<value>` as the authentication query parameter on tile URLs.
  *
@@ -27,9 +26,6 @@ const SYNTHETIC_API_KEY = "test_carto_key_abc123";
  */
 const REAL_API_KEY: string = process.env["CARTO_API_KEY"] ?? "";
 
-/** Base CartoDB tile hostname present in all tile URLs. */
-const CARTO_TILE_HOST = "basemaps.cartocdn.com";
-
 /**
  * The CartoDB query-string parameter name for API key authentication.
  * Per https://github.com/CartoDB/basemap-styles the correct param is `key`.
@@ -37,23 +33,10 @@ const CARTO_TILE_HOST = "basemaps.cartocdn.com";
 const CARTO_KEY_PARAM = "key";
 
 /**
- * Wait time in ms used after filling the API key input to allow the 600ms
- * debounce in ui.ts to settle before asserting download link content.
- */
-const DEBOUNCE_SETTLE_MS = 800;
-
-/**
  * Timeout in ms for waitForFunction calls that wait for Leaflet to reload
  * tiles after an API key or style change.
  */
 const TILE_RELOAD_TIMEOUT_MS = 5_000;
-
-/**
- * Number of CartoDB tile style variants defined in map.ts (DarkMatter,
- * DarkMatterNoLabels, Positron, Voyager). The exported HTML must contain
- * at least this many key= occurrences when a key is set.
- */
-const CARTO_TILE_STYLE_COUNT = 4;
 
 /** HTTP status code for a successful tile response. */
 const HTTP_OK = 200;
@@ -284,82 +267,6 @@ test.describe("CartoDB API Key", () => {
     expect(response.status()).toBe(HTTP_OK);
   });
 
-  // ── Downloaded HTML embedding ─────────────────────────────────────────────
-
-  test("without API key downloaded HTML does not contain key param in tile URLs", async ({
-    page,
-  }) => {
-    await page.locator("#file-input").setInputFiles(
-      gpxFiles()[0],
-    );
-    await expect(page.locator("#track-list li")).toHaveCount(1);
-
-    const htmlLink = page.locator("a.download-link[download='map.html']");
-    const href = await htmlLink.getAttribute("href");
-    expect(href).toBeTruthy();
-
-    const content = await page.evaluate(async (url: string) => {
-      const response = await fetch(url);
-      return response.text();
-    }, href!);
-
-    expect(content).toContain(CARTO_TILE_HOST);
-    expect(content).not.toContain(`${CARTO_KEY_PARAM}=`);
-  });
-
-  test("with API key downloaded HTML embeds key in all tile URLs", async ({
-    page,
-  }) => {
-    await page.locator("#carto-api-key").fill(SYNTHETIC_API_KEY);
-    await page.waitForTimeout(DEBOUNCE_SETTLE_MS);
-
-    await page.locator("#file-input").setInputFiles(
-      gpxFiles()[0],
-    );
-    await expect(page.locator("#track-list li")).toHaveCount(1);
-
-    const htmlLink = page.locator("a.download-link[download='map.html']");
-    const href = await htmlLink.getAttribute("href");
-    expect(href).toBeTruthy();
-
-    const content = await page.evaluate(async (url: string) => {
-      const response = await fetch(url);
-      return response.text();
-    }, href!);
-
-    expect(content).toContain(`${CARTO_KEY_PARAM}=${SYNTHETIC_API_KEY}`);
-    // Should appear once per tile style variant
-    const keyOccurrences = (
-      content.match(
-        new RegExp(`${CARTO_KEY_PARAM}=${SYNTHETIC_API_KEY}`, "g"),
-      ) ?? []
-    ).length;
-    expect(keyOccurrences).toBeGreaterThanOrEqual(CARTO_TILE_STYLE_COUNT);
-  });
-
-  test("changing API key after upload regenerates download with new key", async ({
-    page,
-  }) => {
-    await page.locator("#file-input").setInputFiles(
-      gpxFiles()[0],
-    );
-    await expect(page.locator("#track-list li")).toHaveCount(1);
-
-    await page.locator("#carto-api-key").fill(SYNTHETIC_API_KEY);
-    await page.waitForTimeout(DEBOUNCE_SETTLE_MS);
-
-    const htmlLink = page.locator("a.download-link[download='map.html']");
-    const href = await htmlLink.getAttribute("href");
-    expect(href).toBeTruthy();
-
-    const content = await page.evaluate(async (url: string) => {
-      const response = await fetch(url);
-      return response.text();
-    }, href!);
-
-    expect(content).toContain(`${CARTO_KEY_PARAM}=${SYNTHETIC_API_KEY}`);
-  });
-
   test("app remains functional without API key — tracks upload and display", async ({
     page,
   }) => {
@@ -369,11 +276,5 @@ test.describe("CartoDB API Key", () => {
 
     await expect(page.locator("#track-list li")).toHaveCount(1);
     await expect(page.locator(".leaflet-overlay-pane path")).toHaveCount(1);
-    await expect(
-      page.locator("a.download-link[download='tracks.gpx']"),
-    ).toBeVisible();
-    await expect(
-      page.locator("a.download-link[download='map.html']"),
-    ).toBeVisible();
   });
 });

@@ -3,8 +3,7 @@
  * exactly one track with elevation data is loaded, and is hidden in all other
  * cases (zero tracks, two or more tracks, or a single track with no elevation).
  *
- * Format-specific tests use `gpxFiles()` from the test-data helper and guard
- * with `test.skip` when there are fewer files than needed.
+ * Uploads use in-memory GPX fixtures from the shared test-data helper.
  */
 
 import { test, expect } from "@playwright/test";
@@ -30,8 +29,6 @@ test.describe("Elevation Profile", () => {
 
   test("upload a second file hides the elevation panel", async ({ page }) => {
     const files = gpxFiles();
-    test.skip(files.length < 2, "Need at least 2 GPX files in test-data/");
-
     const fileInput = page.locator("#file-input");
     await fileInput.setInputFiles(files[0]);
     await expect(page.locator("#track-list li")).toHaveCount(1);
