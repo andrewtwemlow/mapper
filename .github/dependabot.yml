@@ -17,6 +17,18 @@ updates:
     ignore:
       - dependency-name: "typescript"
         versions: [">=7.0.0"]
+    # The ESLint/TypeScript toolchain is peer-coupled: @typescript-eslint/*
+    # are released in lockstep at identical versions, eslint-plugin peers
+    # @typescript-eslint/parser at "^<same version>", and both plugin and
+    # parser peer eslint ("^8.57.0 || ^9.0.0 || ^10.0.0") and typescript
+    # (">=4.8.4 <6.1.0"). Bumping any one of them past those bounds alone
+    # makes `npm ci` fail with ERESOLVE, so propose them together.
+    groups:
+      typescript-eslint:
+        patterns:
+          - "@typescript-eslint/*"
+          - "eslint"
+          - "typescript"
     schedule:
       interval: "weekly"
   - package-ecosystem: "npm"
