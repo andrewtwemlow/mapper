@@ -3,7 +3,7 @@
 # ── Stage 1: Build ────────────────────────────────────────────────────────────
 # Builds the Rust wasm crate and the Vite frontend, producing a static dist/.
 FROM node:26.15.1-alpine@sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33 AS node
-FROM rust:1.100.0-alpine3.23@sha256:9577a4edf61be25721f5fa4006ad463b83ea52c0a17c6e6b673c72c794aee738 AS builder
+FROM rust:1.100.1-alpine3.23@sha256:3157e5819a3f58357087727fe303b55d8a135258d965fc99ad6060f33dd870c3 AS builder
 
 # Install build dependencies.
 RUN apk add --no-cache curl ca-certificates pkgconf
