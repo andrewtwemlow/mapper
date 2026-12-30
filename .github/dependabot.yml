@@ -21,6 +21,14 @@ updates:
       interval: "weekly"
   - package-ecosystem: "npm"
     directory: "/tests/unit"
+    # vitest and @vitest/coverage-v8 must move together: coverage-v8
+    # declares an exact peer dependency on vitest (e.g. "5.1.2"), so
+    # bumping either alone makes `npm ci` fail with ERESOLVE.
+    groups:
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
     schedule:
       interval: "weekly"
   - package-ecosystem: "pre-commit"
